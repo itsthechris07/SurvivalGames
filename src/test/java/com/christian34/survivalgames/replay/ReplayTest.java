@@ -21,6 +21,7 @@ import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockbukkit.mockbukkit.simulate.entity.PlayerSimulation;
 
 import java.io.File;
 import java.io.IOException;
@@ -474,7 +475,7 @@ class ReplayTest extends PluginTestBase {
         use(viewer, 6);
         int slot = viewer.getOpenInventory().getTopInventory().first(Material.PLAYER_HEAD);
         assertTrue(slot >= 0, "the death of Alex");
-        viewer.simulateInventoryClick(slot);
+        new PlayerSimulation(viewer).simulateInventoryClick(slot);
         finishTasks();
 
         assertEquals(death.tick() - Playback.EVENT_LEAD, playback.getTick(), 1);

@@ -1,6 +1,8 @@
 # Publishes a release when a version tag is pushed: GitHub,
-# then Modrinth (build.gradle.kts, token in the environment "release"). Hangar is uploaded by hand (its API key was
-# rejected, the Gradle task publishPluginPublicationToHangar still exists), SpigotMC has no upload API.
+# then Modrinth (build.gradle.kts, token in the environment "release") - only if the repository variable
+# MODRINTH_PUBLISH is "true" (off while the project waits for its review on Modrinth, a new version might put it
+# back into the queue; turn on with: gh variable set MODRINTH_PUBLISH --body true). Hangar is uploaded by hand (its
+# API key was rejected, the Gradle task publishPluginPublicationToHangar still exists), SpigotMC has no upload API.
 #   1. set `version` in build.gradle.kts (e.g. 1.1.0) and commit
 #   2. git tag v1.1.0 && git push origin v1.1.0
 # The release notes are the commit subjects since the previous tag.
@@ -60,7 +62,7 @@ jobs:
 
   publish:
     needs: release
-    if: ${{ !contains(needs.release.outputs.version, '-') }}
+    if: ${{ !contains(needs.release.outputs.version, '-') && vars.MODRINTH_PUBLISH == 'true' }}
     runs-on: ubuntu-latest
     # the tokens are only available to version tags (Settings → Environments → release)
     environment: release

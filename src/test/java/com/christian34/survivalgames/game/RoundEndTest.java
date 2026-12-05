@@ -16,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockbukkit.mockbukkit.simulate.entity.PlayerSimulation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -122,7 +123,7 @@ class RoundEndTest extends PluginTestBase {
         assertEquals(Material.GOLDEN_APPLE, view.getItem(11).getType());
         assertEquals(Material.IRON_HELMET, view.getItem(36).getType(), "the helmet first");
         assertEquals(Material.RED_DYE, view.getItem(45).getType(), "the health");
-        assertTrue(alex.simulateInventoryClick(27).isCancelled(), "nothing can be taken");
+        assertTrue(new PlayerSimulation(alex).simulateInventoryClick(27).isCancelled(), "nothing can be taken");
 
         String victim = command(components(steve), "The inventory of Alex:");
         assertNotNull(victim);

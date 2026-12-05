@@ -281,7 +281,8 @@ class HungerGamesModulesTest extends PluginTestBase {
         begin(steve, alex, bob);
         seconds(10);
         bob.setHealth(0);
-        steve.assertSoundHeard(org.bukkit.Sound.ENTITY_GENERIC_EXPLODE);
+        assertTrue(steve.getHeardSounds().stream().anyMatch(sound -> sound.getSound().endsWith("entity.generic.explode")),
+                "the cannon is heard");
         messages(steve);
         seconds(50);
         assertContains(messages(steve), "The fallen (1): Bob");

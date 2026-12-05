@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.christian34.survivalgames"
-version = "1.5.0"
+version = "1.5.1"
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -73,11 +73,12 @@ dependencies {
     implementation("org.incendo:cloud-minecraft-extras:2.0.1")
     // anonymous statistics (bstats.org) and error reports (sentry.io), see Telemetry
     implementation("org.bstats:bstats-bukkit:3.2.1")
-    implementation("io.sentry:sentry:8.65.0")
+    implementation("io.sentry:sentry:8.67.0")
 
-    // tests run the plugin against a mocked Paper server
+    // tests run the plugin against a mocked Paper server; newer Paper builds than this one can have registries
+    // MockBukkit doesn't know yet ("Null JSON element while retrieving ...", e.g. 26.3 build 273)
     testImplementation("io.papermc.paper:paper-api:26.3.build.244-stable")
-    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v26.3:4.123.0")
+    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v26.3:4.130.1")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.jetbrains:annotations:26.1.0")
