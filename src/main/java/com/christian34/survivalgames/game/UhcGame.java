@@ -234,14 +234,14 @@ public class UhcGame extends RoundGame {
         return spawns;
     }
 
-    /**
-     * @return a random place on the ground (not in water or lava) away from the others - if there is no dry land (an
-     * ocean), the center on a small platform
-     */
     private static double square(double value) {
         return value * value;
     }
 
+    /**
+     * @return a random place on the ground (not in water or lava) away from the others - if there is no dry land (an
+     * ocean), the center on a small platform
+     */
     private static Location scatter(World world, Location center, double radius, double distance, List<Location> others) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         Location place = null;
@@ -252,6 +252,9 @@ public class UhcGame extends RoundGame {
             // horizontally: the others stand on the ground, the candidate is still at the height of the center
             if (others.stream().anyMatch(other -> square(other.getX() - candidate.getX())
                     + square(other.getZ() - candidate.getZ()) < minDistance * minDistance)) continue;
+            // the first half only in chunks that exist already: generating one blocks the server thread for a while
+            // (the game may start before the pregeneration is done)
+            if (attempt < SCATTER_ATTEMPTS / 2 && !isGenerated(world, candidate)) continue;
             if (isSafeGround(world, candidate)) place = candidate;
         }
         if (place == null) {
@@ -277,6 +280,15 @@ public class UhcGame extends RoundGame {
         spawn.setYaw(place.getYaw());
         spawn.setPitch(place.getPitch());
         return spawn;
+    }
+
+    private static boolean isGenerated(World world, Location location) {
+        try {
+            return world.isChunkGenerated(location.getBlockX() >> 4, location.getBlockZ() >> 4);
+        } catch (RuntimeException ex) {
+            // MockBukkit
+            return true;
+        }
     }
 
     /**
