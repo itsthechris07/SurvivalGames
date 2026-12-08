@@ -23,7 +23,9 @@ import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -51,6 +53,12 @@ final class Stage {
      * the block changes for chunks that are loaded right now (chunk key - block key - data)
      */
     private final Map<Long, Map<Long, String>> pendingBlocks = new HashMap<>();
+    /**
+     * the players whose chunk is loaded in the background: they are spawned then (actor -> his state in the playback,
+     * which keeps changing until then)
+     */
+    private final Map<Integer, ActorState> arriving = new HashMap<>();
+    private final Set<Long> loadingChunks = new HashSet<>();
     private boolean turnsBody = true;
 
     /**
@@ -117,6 +125,7 @@ final class Stage {
         Location location = location(state);
         Mannequin mannequin = getMannequin(actor);
         if (mannequin == null) {
+            if (!isLoaded(actor, state)) return;
             mannequin = spawn(actor, location);
             if (mannequin == null) return;
             mannequins.put(actor, mannequin);
@@ -129,6 +138,42 @@ final class Stage {
             equip(actor, slot, state.equipment[slot]);
         }
         health(actor, state.health);
+    }
+
+    /**
+     * @return false if the chunk of the player is loaded in the background first: loading it right now would block
+     * the server thread (seconds for the players of a UHC far apart)
+     */
+    private boolean isLoaded(int actor, ActorState state) {
+        int x = location(state).getBlockX() >> 4;
+        int z = location(state).getBlockZ() >> 4;
+        if (world.isChunkLoaded(x, z)) {
+            arriving.remove(actor);
+            return true;
+        }
+        arriving.put(actor, state);
+        long key = chunkKey(x, z);
+        if (!loadingChunks.add(key)) return false;
+        try {
+            world.getChunkAtAsync(x, z).whenComplete((chunk, failure) -> chunkLoaded(key));
+        } catch (RuntimeException ex) {
+            // MockBukkit: loaded right away
+            loadingChunks.remove(key);
+            arriving.remove(actor);
+            return true;
+        }
+        return false;
+    }
+
+    private void chunkLoaded(long chunk) {
+        loadingChunks.remove(chunk);
+        // the replay has been closed in the meantime
+        if (arriving.isEmpty() || Bukkit.getWorld(world.getUID()) == null) return;
+        for (Map.Entry<Integer, ActorState> entry : new ArrayList<>(arriving.entrySet())) {
+            // has moved on to another chunk that is still loading
+            if (chunk(location(entry.getValue())) != chunk || arriving.get(entry.getKey()) != entry.getValue()) continue;
+            show(entry.getKey(), entry.getValue());
+        }
     }
 
     @Nullable
@@ -174,13 +219,19 @@ final class Stage {
     void move(int actor, ActorState state) {
         Mannequin mannequin = getMannequin(actor);
         if (mannequin == null) {
-            // unloaded with its chunk or removed by somebody
+            // unloaded with its chunk or removed by somebody (not while his chunk is loading)
             if (mannequins.remove(actor) != null) show(actor, state);
             return;
         }
         Location from = mannequin.getLocation();
         Location to = location(state);
         if (chunk(from) != chunk(to)) {
+            if (!world.isChunkLoaded(to.getBlockX() >> 4, to.getBlockZ() >> 4)) {
+                // teleported far away: he comes back once the chunk is there
+                hide(actor, false);
+                show(actor, state);
+                return;
+            }
             keepLoaded(to, 1);
             keepLoaded(from, -1);
         }
@@ -199,6 +250,7 @@ final class Stage {
      * the player has left the game or died
      */
     void hide(int actor, boolean dead) {
+        arriving.remove(actor);
         Mannequin mannequin = mannequins.remove(actor);
         if (mannequin == null) return;
         Location location = mannequin.getLocation();
@@ -424,6 +476,7 @@ final class Stage {
     void clear() {
         mannequins.values().forEach(Entity::remove);
         mannequins.clear();
+        arriving.clear();
         props.values().forEach(Entity::remove);
         props.clear();
         try {
