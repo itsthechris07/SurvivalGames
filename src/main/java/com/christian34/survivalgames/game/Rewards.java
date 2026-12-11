@@ -4,6 +4,7 @@ import com.christian34.survivalgames.Debug;
 import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.integrations.EconomySupport;
 import com.christian34.survivalgames.lib.Items;
+import com.christian34.survivalgames.lib.Tasks;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -14,7 +15,6 @@ import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.Collection;
 import java.util.List;
@@ -66,7 +66,7 @@ public final class Rewards {
             Matcher delay = DELAY.matcher(resolved);
             if (delay.matches()) {
                 String delayed = delay.group(2);
-                Bukkit.getScheduler().runTaskLater(plugin, () -> dispatch(delayed), 20L * Integer.parseInt(delay.group(1)));
+                Tasks.later(plugin, () -> dispatch(delayed), 20L * Integer.parseInt(delay.group(1)));
             } else {
                 dispatch(resolved);
             }
@@ -89,12 +89,11 @@ public final class Rewards {
         if (winners.isEmpty() || !game.settings().getBoolean("fireworks", true)) return;
         Color color = Color.fromRGB(teamColor.value());
         UUID world = game.getWorld().getUID();
-        BukkitTask[] task = new BukkitTask[1];
         int[] seconds = {0};
-        task[0] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+        Tasks.timer(plugin, task -> {
             // the world is unloaded with the next round
             if (++seconds[0] > FIREWORK_SECONDS || Bukkit.getWorld(world) == null) {
-                task[0].cancel();
+                task.cancel();
                 return;
             }
             for (Player winner : winners) {

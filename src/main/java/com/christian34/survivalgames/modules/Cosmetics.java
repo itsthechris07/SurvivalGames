@@ -6,6 +6,7 @@ import com.christian34.survivalgames.game.GameState;
 import com.christian34.survivalgames.game.Menus;
 import com.christian34.survivalgames.game.Rewards;
 import com.christian34.survivalgames.lib.Menu;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.stats.Achievement;
@@ -27,7 +28,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -286,11 +286,10 @@ public class Cosmetics extends GameModule implements Listener {
             case STARS -> Particle.END_ROD;
             default -> Particle.FLAME;
         };
-        BukkitTask[] task = new BukkitTask[1];
         int[] ticks = {0};
-        task[0] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+        Tasks.timer(plugin, projectile, task -> {
             if (++ticks[0] > TRAIL_TICKS || !projectile.isValid() || projectile.isOnGround()) {
-                task[0].cancel();
+                task.cancel();
                 return;
             }
             projectile.getWorld().spawnParticle(particle, projectile.getLocation(), 2, 0.05, 0.05, 0.05, 0);
@@ -310,12 +309,11 @@ public class Cosmetics extends GameModule implements Listener {
 
     private void playWin(Player winner, Cosmetic cosmetic) {
         UUID world = winner.getWorld().getUID();
-        BukkitTask[] task = new BukkitTask[1];
         int[] ticks = {0};
-        task[0] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+        Tasks.timer(plugin, winner, task -> {
             // the world is unloaded with the next round
             if ((ticks[0] += 5) > WIN_SECONDS * 20 || !winner.isOnline() || !winner.getWorld().getUID().equals(world)) {
-                task[0].cancel();
+                task.cancel();
                 return;
             }
             Location location = winner.getLocation();

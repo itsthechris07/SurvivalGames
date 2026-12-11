@@ -1,7 +1,7 @@
 package com.christian34.survivalgames;
 
 import org.bukkit.Bukkit;
-import org.bukkit.scheduler.BukkitTask;
+import com.christian34.survivalgames.lib.Tasks;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.management.ManagementFactory;
@@ -32,7 +32,7 @@ final class LagWatchdog {
     private final SurvivalGames plugin;
     private final Telemetry telemetry;
     @Nullable
-    private BukkitTask tickTask;
+    private Tasks.Task tickTask;
     @Nullable
     private Thread thread;
     /**
@@ -50,9 +50,10 @@ final class LagWatchdog {
      * the plugin, and reports where it hangs (lag spikes, freezes); 0 turns it off
      */
     void start(long threshold) {
-        if (threshold <= 0 || !Bukkit.isPrimaryThread()) return;
+        // Folia has no single server thread to watch
+        if (threshold <= 0 || Tasks.isFolia() || !Bukkit.isPrimaryThread()) return;
         Thread main = Thread.currentThread();
-        this.tickTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> lastTick = System.nanoTime(), 1, 1);
+        this.tickTask = Tasks.timer(plugin, () -> lastTick = System.nanoTime(), 1, 1);
         Thread thread = new Thread(() -> watch(main, threshold), "SurvivalGames Watchdog");
         thread.setDaemon(true);
         thread.start();

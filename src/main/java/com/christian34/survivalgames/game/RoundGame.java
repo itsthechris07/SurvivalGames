@@ -3,6 +3,7 @@ package com.christian34.survivalgames.game;
 import com.christian34.survivalgames.UsageStats;
 import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.arena.Arena;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.user.GamePlayer;
 import net.kyori.adventure.text.Component;
@@ -323,7 +324,7 @@ public abstract class RoundGame extends Game {
         for (GamePlayer member : getPlayers()) {
             Participant participant = getParticipant(member.getPlayer().getUniqueId());
             if (participant != null && participant.isAlive()) {
-                member.getPlayer().teleport(getDeathmatchSpawn(participant));
+                Tasks.teleport(member.getPlayer(), getDeathmatchSpawn(participant));
                 member.getPlayer().setFallDistance(0);
             }
         }

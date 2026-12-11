@@ -2,6 +2,7 @@ package com.christian34.survivalgames.integrations;
 
 import com.christian34.survivalgames.Debug;
 import com.christian34.survivalgames.SurvivalGames;
+import com.christian34.survivalgames.lib.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -43,7 +44,7 @@ class MultiverseCoreHook implements Listener {
     public void onImport(MVWorldImportedEvent e) {
         String name = e.getWorld().getName();
         if (!MultiverseSupport.isGameWorld(name)) return;
-        Bukkit.getScheduler().runTask(plugin, () -> MultiverseCoreApi.get().getWorldManager().getWorld(name)
+        Tasks.run(plugin, () -> MultiverseCoreApi.get().getWorldManager().getWorld(name)
                 .peek(world -> remove(world, false)));
     }
 

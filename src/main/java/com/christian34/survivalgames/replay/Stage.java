@@ -2,6 +2,7 @@ package com.christian34.survivalgames.replay;
 
 import com.christian34.survivalgames.Debug;
 import com.christian34.survivalgames.SurvivalGames;
+import com.christian34.survivalgames.lib.Tasks;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import net.kyori.adventure.text.Component;
@@ -235,7 +236,7 @@ final class Stage {
             keepLoaded(to, 1);
             keepLoaded(from, -1);
         }
-        mannequin.teleport(to);
+        Tasks.teleport(mannequin, to);
         if (!turnsBody) return;
         try {
             // otherwise the body only follows the head slowly
@@ -323,7 +324,7 @@ final class Stage {
         Location location = new Location(world, state.x(), state.y(), state.z());
         ItemDisplay display = props.get(prop);
         if (display != null && display.isValid()) {
-            display.teleport(location);
+            Tasks.teleport(display, location);
             return;
         }
         ItemStack item;

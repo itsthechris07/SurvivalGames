@@ -5,6 +5,7 @@ import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.files.FileManager;
 import com.christian34.survivalgames.game.GameType;
 import com.christian34.survivalgames.lib.Items;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
@@ -115,7 +116,7 @@ public class Leaderboards implements Listener {
         this.file = new File(FileManager.getPluginFolder(), "leaderboards.yml");
         load();
         // after the worlds and the statistics are there
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> update(), 20L * 5, 20L * 60);
+        Tasks.timer(plugin, () -> update(), 20L * 5, 20L * 60);
     }
 
     private void load() {
@@ -381,7 +382,7 @@ public class Leaderboards implements Listener {
         }
         player.sendMessage(I.prefixed(player, LangText.TOP_SIGN_CREATED, rank, sign.board().getDisplayName()));
         // after the sign has been changed
-        Bukkit.getScheduler().runTask(plugin, () -> update(sign.board()));
+        Tasks.run(plugin, () -> update(sign.board()));
     }
 
     private static String line(SignChangeEvent e, int index) {

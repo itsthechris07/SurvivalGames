@@ -6,6 +6,7 @@ import com.christian34.survivalgames.files.FileManager;
 import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.game.GameType;
 import com.christian34.survivalgames.game.VaroGame;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.user.GamePlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -386,7 +387,7 @@ public class ArenaManager {
         gamePlayer.getStorage().restore();
         if (editWorld.world.getWorld() != null && player.getWorld().equals(editWorld.world.getWorld())) {
             // the saved location was in the edit world (should not happen) - out of it
-            player.teleport(Bukkit.getWorlds().getFirst().getSpawnLocation());
+            Tasks.teleport(player, Bukkit.getWorlds().getFirst().getSpawnLocation());
         }
         return editWorld.editors.isEmpty();
     }
@@ -399,7 +400,7 @@ public class ArenaManager {
                 key -> new EditWorld(arena.createWorld("edit_" + key, false)));
         World world = enter(gamePlayer, editWorld);
         Location lobby = arena.getLobby(world);
-        gamePlayer.getPlayer().teleport(lobby != null ? lobby : arena.getCenter(world));
+        Tasks.teleport(gamePlayer.getPlayer(), lobby != null ? lobby : arena.getCenter(world));
     }
 
     /**
@@ -408,7 +409,7 @@ public class ArenaManager {
     public void startEditingLobby(GamePlayer gamePlayer) {
         if (lobbyEdit == null) this.lobbyEdit = new EditWorld(lobby.createEditWorld());
         World world = enter(gamePlayer, lobbyEdit);
-        gamePlayer.getPlayer().teleport(lobby.getSpawn(world));
+        Tasks.teleport(gamePlayer.getPlayer(), lobby.getSpawn(world));
     }
 
     /**

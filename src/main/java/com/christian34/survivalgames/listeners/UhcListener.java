@@ -5,6 +5,7 @@ import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.game.GameState;
 import com.christian34.survivalgames.game.UhcGame;
 import com.christian34.survivalgames.lib.Items;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import org.bukkit.Bukkit;
@@ -120,7 +121,7 @@ public class UhcListener implements Listener {
     public void onConsume(PlayerItemConsumeEvent e) {
         if (!Items.is(e.getItem(), Items.GOLDEN_HEAD)) return;
         Player player = e.getPlayer();
-        Bukkit.getScheduler().runTask(plugin, () -> player.addPotionEffect(
+        Tasks.run(plugin, player, () -> player.addPotionEffect(
                 new PotionEffect(PotionEffectType.REGENERATION, 20 * 9, 1)));
     }
 

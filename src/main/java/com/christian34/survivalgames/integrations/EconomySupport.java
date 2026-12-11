@@ -2,6 +2,7 @@ package com.christian34.survivalgames.integrations;
 
 import com.christian34.survivalgames.Debug;
 import com.christian34.survivalgames.SurvivalGames;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import org.bukkit.Bukkit;
@@ -52,7 +53,7 @@ public class EconomySupport {
         this.vaultUnlockedInstalled = classExists(VaultUnlockedEconomy.CLASS);
         // economy plugins are often enabled after this plugin - their economy is looked up on every payment
         if (vaultInstalled && isEnabled()) {
-            Bukkit.getScheduler().runTask(plugin, () -> {
+            Tasks.run(plugin, () -> {
                 EconomyProvider economy = getProvider();
                 if (economy == null) {
                     Debug.warn("rewards.enabled is true, but no economy plugin is registered at Vault");

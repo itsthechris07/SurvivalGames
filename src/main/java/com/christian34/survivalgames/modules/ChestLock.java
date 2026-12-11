@@ -6,6 +6,7 @@ import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.game.GameState;
 import com.christian34.survivalgames.game.GameTeam;
 import com.christian34.survivalgames.lib.Items;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import net.kyori.adventure.text.Component;
@@ -161,7 +162,7 @@ public class ChestLock extends GameModule implements Listener {
         e.line(1, team.getDisplayName());
         Block block = e.getBlock();
         // the sign gets its text after the event
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        Tasks.run(plugin, block.getLocation(), () -> {
             if (!(block.getState() instanceof Sign sign)) return;
             sign.getPersistentDataContainer().set(lockKey, PersistentDataType.STRING, team.getKey());
             sign.setWaxed(true);

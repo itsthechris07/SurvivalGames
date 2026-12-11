@@ -4,6 +4,7 @@ import com.christian34.survivalgames.UsageStats;
 import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.game.GameState;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.user.GamePlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -42,7 +43,7 @@ public class ForceField extends GameModule implements Listener {
 
     public ForceField(SurvivalGames plugin) {
         super(plugin, MODULE);
-        Bukkit.getScheduler().runTaskTimer(plugin, this::update, 1L, 1L);
+        Tasks.timer(plugin, this::update, 1L, 1L);
     }
 
     @Nullable

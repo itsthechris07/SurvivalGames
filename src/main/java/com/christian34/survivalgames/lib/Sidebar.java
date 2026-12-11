@@ -55,7 +55,7 @@ public class Sidebar {
 
     public Sidebar(SurvivalGames plugin) {
         this.plugin = plugin;
-        Bukkit.getScheduler().runTaskTimer(plugin, this::updateAll, 20L, 20L);
+        Tasks.timer(plugin, this::updateAll, 20L, 20L);
     }
 
     private boolean isEnabled() {

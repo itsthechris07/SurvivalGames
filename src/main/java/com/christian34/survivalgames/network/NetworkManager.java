@@ -6,6 +6,7 @@ import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.arena.Arena;
 import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.integrations.VanishSupport;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.user.GamePlayer;
@@ -74,7 +75,7 @@ public class NetworkManager implements Listener {
         this.plugin = plugin;
         Bukkit.getMessenger().registerOutgoingPluginChannel(plugin, CHANNEL);
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, this::pingAll, 20L, 40L);
+        Tasks.asyncTimer(plugin, this::pingAll, 20L, 40L);
     }
 
     @NotNull
@@ -201,7 +202,7 @@ public class NetworkManager implements Listener {
         Player player = e.getPlayer();
         if (!isGameServer() || player.hasPermission(BYPASS_PERMISSION)) return;
         // after the join is done, otherwise the teleport doesn't work
-        Bukkit.getScheduler().runTask(plugin, () -> joinGame(player));
+        Tasks.run(plugin, player, () -> joinGame(player));
     }
 
     private void joinGame(Player player) {

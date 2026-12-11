@@ -242,7 +242,7 @@ public class Menu {
             if (button == null || !(e.getWhoClicked() instanceof Player player)) return;
             player.playSound(player, Sound.UI_BUTTON_CLICK, 0.5f, 1f);
             // the inventory mustn't be closed or changed during the click event
-            Bukkit.getScheduler().runTask(SurvivalGames.getInstance(), () -> {
+            Tasks.run(SurvivalGames.getInstance(), player, () -> {
                 // the next menu replaces this one: closing it first would put the mouse into the middle of the screen
                 button.action().accept(player);
                 if (player.getOpenInventory().getTopInventory().getHolder() == chest) player.closeInventory();

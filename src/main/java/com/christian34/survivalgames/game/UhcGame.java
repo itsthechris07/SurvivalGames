@@ -3,6 +3,7 @@ package com.christian34.survivalgames.game;
 import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.arena.Arena;
 import com.christian34.survivalgames.Debug;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.user.GamePlayer;
 import net.kyori.adventure.text.Component;
@@ -22,7 +23,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
-import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,7 +67,7 @@ public class UhcGame extends RoundGame {
      */
     private int finalHealIn = -1;
     @Nullable
-    private BukkitTask pregeneration;
+    private Tasks.Task pregeneration;
     /**
      * the chunks still to generate, the ones at the center first
      */
@@ -152,7 +152,7 @@ public class UhcGame extends RoundGame {
         if (pregeneration != null || toGenerate.isEmpty() || isStopped()) return;
         World world = getWorld();
         if (pregenerationStarted == 0) this.pregenerationStarted = System.currentTimeMillis();
-        this.pregeneration = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+        this.pregeneration = Tasks.timer(plugin, () -> {
             if (isStopped() || getState() != GameState.LOBBY) {
                 stopPregeneration();
                 return;

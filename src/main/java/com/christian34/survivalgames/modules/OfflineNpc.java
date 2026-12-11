@@ -8,6 +8,7 @@ import com.christian34.survivalgames.game.GameTeam;
 import com.christian34.survivalgames.game.Participant;
 import com.christian34.survivalgames.game.VaroGame;
 import com.christian34.survivalgames.lib.Items;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.listeners.PlayerListener;
@@ -76,7 +77,7 @@ public class OfflineNpc implements Listener {
             return;
         }
         npcs.put(player.getUniqueId(), npc);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+        Tasks.later(plugin, npc, () -> {
             if (npcs.remove(player.getUniqueId(), npc)) npc.remove();
         }, 20L * seconds);
     }

@@ -5,6 +5,7 @@ import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.files.ConfigFile;
 import com.christian34.survivalgames.files.FileManager;
 import com.christian34.survivalgames.game.GameType;
+import com.christian34.survivalgames.lib.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -68,7 +69,7 @@ public class StatsManager implements Listener {
     public StatsManager(SurvivalGames plugin) {
         this.plugin = plugin;
         start();
-        Bukkit.getScheduler().runTaskTimer(plugin, this::refreshTop, 20L * 60, 20L * 60);
+        Tasks.timer(plugin, this::refreshTop, 20L * 60, 20L * 60);
     }
 
     private ConfigFile config() {
@@ -186,7 +187,7 @@ public class StatsManager implements Listener {
         future.whenComplete((result, error) -> {
             if (error != null) Debug.warn("Couldn't load the statistics", error);
             if (!plugin.isEnabled()) return;
-            Bukkit.getScheduler().runTask(plugin, () -> {
+            Tasks.run(plugin, () -> {
                 if (error == null) {
                     action.accept(result);
                 } else {
@@ -354,10 +355,10 @@ public class StatsManager implements Listener {
                 copy.put(achievement, time);
                 return Map.copyOf(copy);
             });
-            if (Bukkit.isPrimaryThread()) {
+            if (Tasks.isServerThread()) {
                 unlocked.run();
             } else if (plugin.isEnabled()) {
-                Bukkit.getScheduler().runTask(plugin, unlocked);
+                Tasks.run(plugin, unlocked);
             }
         });
     }

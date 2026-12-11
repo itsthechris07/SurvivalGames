@@ -1,5 +1,6 @@
 package com.christian34.survivalgames;
 
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.google.gson.JsonElement;
@@ -77,7 +78,7 @@ public class UpdateChecker implements Listener {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         if (isOffline() || !plugin.getFileManager().getConfigFile().getBoolean("update-checker.enabled")) return;
         // the first check right away (async), then every 6 hours
-        Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, () -> check(), 0L, CHECK_INTERVAL_TICKS);
+        Tasks.asyncTimer(plugin, () -> check(), 0L, CHECK_INTERVAL_TICKS);
     }
 
     /**
@@ -112,7 +113,7 @@ public class UpdateChecker implements Listener {
             if (newRelease || found.isOutdated()) Debug.warn(found.consoleText(currentVersion));
             if (newRelease && previous != null) {
                 // a release came out while the server is running: the admins online learn it now
-                Bukkit.getScheduler().runTask(plugin, () -> Bukkit.getOnlinePlayers().forEach(this::notify));
+                Tasks.run(plugin, () -> Bukkit.getOnlinePlayers().forEach(this::notify));
             }
             return found;
         });
@@ -219,7 +220,7 @@ public class UpdateChecker implements Listener {
         Player player = e.getPlayer();
         if (update == null || !player.hasPermission(SurvivalGames.ADMIN_PERMISSION)) return;
         // after the join messages of the server and other plugins, so it doesn't get lost
-        Bukkit.getScheduler().runTaskLater(plugin, () -> notify(player), JOIN_DELAY_TICKS);
+        Tasks.later(plugin, player, () -> notify(player), JOIN_DELAY_TICKS);
     }
 
     private record Release(String version, String url, @Nullable Instant published) {

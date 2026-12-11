@@ -11,6 +11,7 @@ import com.christian34.survivalgames.files.FileJobs;
 import com.christian34.survivalgames.integrations.Discord;
 import com.christian34.survivalgames.integrations.EconomySupport;
 import com.christian34.survivalgames.lib.Items;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.modules.GameModule;
 import com.christian34.survivalgames.modules.Betting;
 import com.christian34.survivalgames.lib.lang.I;
@@ -35,7 +36,6 @@ import org.bukkit.entity.Enemy;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
@@ -89,7 +89,7 @@ public abstract class Game {
     protected final Teams teams = new Teams();
     protected final Map<UUID, Participant> participants = new ConcurrentHashMap<>();
     private final List<GamePlayer> members = new CopyOnWriteArrayList<>();
-    private final BukkitTask ticker;
+    private final Tasks.Task ticker;
     private GameState state = GameState.LOBBY;
     /**
      * seconds left of the lobby or start countdown, -1: none
@@ -161,7 +161,7 @@ public abstract class Game {
         this.gameWorld = gameWorld;
         World world = gameWorld.load();
         setupWorld(world);
-        this.ticker = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
+        this.ticker = Tasks.timer(plugin, this::tick, 20L, 20L);
     }
 
     public Arena getArena() {
@@ -588,7 +588,7 @@ public abstract class Game {
         gamePlayer.setSpectator(true);
         gamePlayer.getStorage().cleanPlayer();
         player.setGameMode(GameMode.SPECTATOR);
-        player.teleport(location != null ? location : safe(arena.getCenter(getWorld())));
+        Tasks.teleport(player, location != null ? location : safe(arena.getCenter(getWorld())));
         player.sendMessage(prefixed(LangText.SPECTATING));
         if (plugin.getSponsor().isUsed(this)) player.sendMessage(prefixed(LangText.SPONSOR_HINT));
         if (plugin.getBetting().isUsed(this) && state == GameState.RUNNING) player.sendMessage(prefixed(LangText.BET_HINT));
@@ -613,7 +613,7 @@ public abstract class Game {
         plugin.getEssentials().leaveGame(player);
         if (hasWorld(player.getWorld())) {
             // no saved location (e.g. a crash) - out of the game world
-            player.teleport(Bukkit.getWorlds().getFirst().getSpawnLocation());
+            Tasks.teleport(player, Bukkit.getWorlds().getFirst().getSpawnLocation());
         }
         plugin.updateVisibility();
         if (reason == LeaveReason.COMMAND) player.sendMessage(prefixed(LangText.GAME_LEFT_SELF, arena.getDisplayName()));
@@ -745,7 +745,7 @@ public abstract class Game {
         if (world != null) {
             Location spawn = Bukkit.getWorlds().getFirst().getSpawnLocation();
             for (Player player : world.getPlayers()) {
-                player.teleport(spawn);
+                Tasks.teleport(player, spawn);
             }
         }
         if (!lobbyWorld.unload()) Debug.warn("The lobby world of the game of arena '" + arena.getName() + "' stays loaded");
@@ -758,7 +758,7 @@ public abstract class Game {
     protected void sendToLobby(Player player) {
         plugin.getUser(player).getStorage().cleanPlayer();
         player.setGameMode(GameMode.ADVENTURE);
-        player.teleport(getLobby());
+        Tasks.teleport(player, getLobby());
         giveLobbyItems(player);
     }
 
@@ -1167,7 +1167,7 @@ public abstract class Game {
     protected void placeOnSpawn(Player player, Participant participant) {
         plugin.getUser(player).getStorage().cleanPlayer();
         player.setGameMode(GameMode.SURVIVAL);
-        player.teleport(getSpawn(participant));
+        Tasks.teleport(player, getSpawn(participant));
         participant.setStarted(true);
     }
 
@@ -1610,7 +1610,7 @@ public abstract class Game {
         if (world != null) {
             Location spawn = Bukkit.getWorlds().getFirst().getSpawnLocation();
             for (Player player : world.getPlayers()) {
-                player.teleport(spawn);
+                Tasks.teleport(player, spawn);
             }
         }
         closeLobby();

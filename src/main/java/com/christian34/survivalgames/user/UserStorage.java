@@ -3,6 +3,7 @@ package com.christian34.survivalgames.user;
 import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.Debug;
 import com.christian34.survivalgames.files.FileManager;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.network.NetworkManager;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.bukkit.Bukkit;
@@ -270,7 +271,7 @@ public class UserStorage {
         if (compassTarget != null) player.setCompassTarget(compassTarget);
         player.updateInventory();
         Location location = getLocation(data, "location");
-        if (location != null) player.teleport(location);
+        if (location != null) Tasks.teleport(player, location);
         // after the teleport: changing the world may reset it
         if (player.getAllowFlight()) player.setFlying(data.getBoolean("flying"));
     }

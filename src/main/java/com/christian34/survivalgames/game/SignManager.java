@@ -5,6 +5,7 @@ import com.christian34.survivalgames.Debug;
 import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.arena.Arena;
 import com.christian34.survivalgames.files.FileManager;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.network.NetworkManager;
@@ -91,7 +92,7 @@ public class SignManager implements Listener {
             }
         }
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        Bukkit.getScheduler().runTaskTimer(plugin, this::updateAll, 20L, 20L);
+        Tasks.timer(plugin, this::updateAll, 20L, 20L);
     }
 
     /**

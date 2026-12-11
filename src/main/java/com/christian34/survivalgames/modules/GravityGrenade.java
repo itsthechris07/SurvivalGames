@@ -5,6 +5,7 @@ import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.game.GameState;
 import com.christian34.survivalgames.lib.Items;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import org.bukkit.Bukkit;
@@ -27,7 +28,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapelessRecipe;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
@@ -119,26 +119,22 @@ public class GravityGrenade extends GameModule implements Listener {
             }
         }
 
-        new BukkitRunnable() {
-            private int ticks;
-
-            @Override
-            public void run() {
-                if (ticks++ < PULL_TICKS) {
-                    blocks.forEach(block -> pull(block, center, 0.4));
-                    entities.forEach(entity -> pull(entity, center, 0.25));
-                    return;
-                }
-                // thrown away again
-                for (FallingBlock block : blocks) {
-                    ThreadLocalRandom random = ThreadLocalRandom.current();
-                    block.setVelocity(new Vector(random.nextDouble(-1, 1), random.nextDouble(0.4, 1),
-                            random.nextDouble(-1, 1)));
-                }
-                world.playSound(center, Sound.ENTITY_WARDEN_SONIC_BOOM, 1f, 1f);
-                cancel();
+        int[] ticks = {0};
+        Tasks.timer(plugin, center, task -> {
+            if (ticks[0]++ < PULL_TICKS) {
+                blocks.forEach(block -> pull(block, center, 0.4));
+                entities.forEach(entity -> pull(entity, center, 0.25));
+                return;
             }
-        }.runTaskTimer(plugin, 1L, 1L);
+            // thrown away again
+            for (FallingBlock block : blocks) {
+                ThreadLocalRandom random = ThreadLocalRandom.current();
+                block.setVelocity(new Vector(random.nextDouble(-1, 1), random.nextDouble(0.4, 1),
+                        random.nextDouble(-1, 1)));
+            }
+            world.playSound(center, Sound.ENTITY_WARDEN_SONIC_BOOM, 1f, 1f);
+            task.cancel();
+        }, 1L, 1L);
     }
 
     private static void pull(Entity entity, Location center, double speed) {

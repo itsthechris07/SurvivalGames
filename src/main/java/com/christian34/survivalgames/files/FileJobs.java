@@ -2,6 +2,7 @@ package com.christian34.survivalgames.files;
 
 import com.christian34.survivalgames.Debug;
 import com.christian34.survivalgames.SurvivalGames;
+import com.christian34.survivalgames.lib.Tasks;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
 
@@ -137,14 +138,14 @@ public final class FileJobs {
                 Debug.warn("Error after a file job", ex);
             }
         };
-        if (Bukkit.isPrimaryThread()) {
+        if (Tasks.isServerThread()) {
             safe.run();
             return;
         }
         SurvivalGames plugin = SurvivalGames.getInstance();
         if (plugin == null || !plugin.isEnabled()) return;
         try {
-            Bukkit.getScheduler().runTask(plugin, safe);
+            Tasks.run(plugin, safe);
         } catch (RuntimeException ignored) {
             // the plugin has been disabled right now
         }

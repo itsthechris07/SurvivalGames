@@ -2,6 +2,7 @@ package com.christian34.survivalgames.integrations;
 
 import com.christian34.survivalgames.Debug;
 import com.christian34.survivalgames.lib.Menu;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -37,7 +38,7 @@ class FloodgateForms implements BedrockForms {
                 form.button(text);
             }
             // the answer comes from the network thread
-            form.validResultHandler(response -> Bukkit.getScheduler().runTask(plugin, () -> {
+            form.validResultHandler(response -> Tasks.run(plugin, player, () -> {
                 int id = response.clickedButtonId();
                 if (player.isOnline() && id >= 0 && id < buttons.size()) buttons.get(id).action().accept(player);
             }));
@@ -59,7 +60,7 @@ class FloodgateForms implements BedrockForms {
             if (choice) form.dropdown(I.legacy(question.choice()), question.choices().stream().map(I::legacy).toList());
             form.validResultHandler(response -> {
                 Answer answer = new Answer(response.asInput(0).trim(), choice ? response.asDropdown(1) : -1);
-                Bukkit.getScheduler().runTask(plugin, () -> {
+                Tasks.run(plugin, player, () -> {
                     if (player.isOnline()) question.action().accept(player, answer);
                 });
             });

@@ -5,6 +5,7 @@ import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.game.GameState;
 import com.christian34.survivalgames.game.GameTeam;
 import com.christian34.survivalgames.game.Participant;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.user.GamePlayer;
@@ -101,7 +102,7 @@ public class PlayerListener implements Listener {
                 && death.getY() > game.getWorld().getMinHeight() ? death : game.getLobby();
         e.setRespawnLocation(location);
         // the game mode can't change while respawning
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        Tasks.run(plugin, player, () -> {
             if (player.isOnline()) game.afterRespawn(gamePlayer, location);
         });
     }
@@ -118,7 +119,7 @@ public class PlayerListener implements Listener {
         if (gamePlayer.isSpectator() || game.getState() != GameState.RUNNING) {
             e.setCancelled(true);
             if (e.getCause() == EntityDamageEvent.DamageCause.VOID) {
-                player.teleport(gamePlayer.isSpectator() ? game.getArena().getCenter(game.getWorld()) : game.getLobby());
+                Tasks.teleport(player, gamePlayer.isSpectator() ? game.getArena().getCenter(game.getWorld()) : game.getLobby());
             }
             return;
         }

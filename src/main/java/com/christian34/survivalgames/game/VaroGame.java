@@ -8,6 +8,7 @@ import com.christian34.survivalgames.arena.Arena;
 import com.christian34.survivalgames.arena.GameWorld;
 import com.christian34.survivalgames.files.FileJobs;
 import com.christian34.survivalgames.files.FileManager;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.user.GamePlayer;
@@ -653,7 +654,7 @@ public class VaroGame extends Game {
         String arenaName = arena.getName();
         CompletableFuture<File> future = new CompletableFuture<>();
         // World#save only hands the chunks to the IO threads of the server: they are zipped a little later
-        Bukkit.getScheduler().runTaskLater(plugin, () -> FileJobs.run(() -> {
+        Tasks.later(plugin, () -> FileJobs.run(() -> {
             try {
                 if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("Couldn't create " + folder);
                 Backups.zip(source, file, target);

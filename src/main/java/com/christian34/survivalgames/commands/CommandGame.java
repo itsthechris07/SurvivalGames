@@ -12,6 +12,7 @@ import com.christian34.survivalgames.game.RoundGame;
 import com.christian34.survivalgames.game.SurvivalGame;
 import com.christian34.survivalgames.game.Teams;
 import com.christian34.survivalgames.game.VaroGame;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.modules.ArenaEvents;
@@ -152,7 +153,7 @@ public class CommandGame {
         send(sender, LangText.BACKUP_STARTED, arena.getName());
         varo.backupNow().whenComplete((file, error) -> {
             if (!plugin().isEnabled()) return;
-            Bukkit.getScheduler().runTask(plugin(), () -> {
+            Tasks.run(plugin(), () -> {
                 if (error != null) {
                     send(sender, LangText.BACKUP_FAILED);
                 } else {

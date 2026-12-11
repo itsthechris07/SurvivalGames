@@ -3,6 +3,7 @@ package com.christian34.survivalgames.modules;
 import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.lib.Items;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.user.GamePlayer;
@@ -51,7 +52,7 @@ public class Restrictions extends GameModule implements Listener {
     public Restrictions(SurvivalGames plugin) {
         super(plugin, MODULE);
         // items from chests, villagers, other players, ... are checked every few seconds
-        Bukkit.getScheduler().runTaskTimer(plugin, this::sweep, 60L, 60L);
+        Tasks.timer(plugin, this::sweep, 60L, 60L);
     }
 
     /**

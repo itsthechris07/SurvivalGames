@@ -5,6 +5,7 @@ import com.christian34.survivalgames.arena.Arena;
 import com.christian34.survivalgames.integrations.BedrockForms;
 import com.christian34.survivalgames.lib.Items;
 import com.christian34.survivalgames.lib.Menu;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.modules.Kits;
@@ -387,7 +388,7 @@ public final class Menus {
                 // the target may have died or left in the meantime
                 if (spectator.getGame() == game && spectator.isSpectator() && target.isOnline()
                         && alive != null && alive.isAlive()) {
-                    clicker.teleport(target);
+                    Tasks.teleport(clicker, target.getLocation());
                 }
             });
         }

@@ -15,6 +15,7 @@ import com.christian34.survivalgames.game.PlayHours;
 import com.christian34.survivalgames.game.RoundGame;
 import com.christian34.survivalgames.game.SurvivalGame;
 import com.christian34.survivalgames.game.VaroGame;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.network.NetworkManager;
@@ -607,7 +608,7 @@ public class CommandSurvivalGames {
             }
         }
         // waits up to 5 seconds for Sentry, not on the main thread
-        Bukkit.getScheduler().runTaskAsynchronously(plugin(), () -> {
+        Tasks.async(plugin(), () -> {
             boolean sent = plugin().getTelemetry().sendTestReport();
             sender.sendMessage(I.prefixed(sender, sent ? LangText.SENTRY_REPORT_SENT : LangText.SENTRY_DISABLED));
         });
@@ -618,7 +619,7 @@ public class CommandSurvivalGames {
     @Permission(ADMIN)
     public void reportCmd(CommandSender sender, @Argument("text") @Greedy String text) {
         // waits up to 5 seconds for Sentry, not on the main thread
-        Bukkit.getScheduler().runTaskAsynchronously(plugin(), () -> {
+        Tasks.async(plugin(), () -> {
             boolean sent = plugin().getTelemetry().sendFeedback(text);
             sender.sendMessage(I.prefixed(sender, sent ? LangText.SENTRY_FEEDBACK_SENT : LangText.SENTRY_DISABLED));
         });

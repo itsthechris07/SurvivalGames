@@ -4,6 +4,7 @@ import com.christian34.survivalgames.UsageStats;
 import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.game.GameState;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import org.bukkit.Bukkit;
@@ -35,7 +36,7 @@ public class ToxicRain extends GameModule implements Listener {
 
     public ToxicRain(SurvivalGames plugin) {
         super(plugin, MODULE);
-        Bukkit.getScheduler().runTaskTimer(plugin, this::damageAll, 40L, 40L);
+        Tasks.timer(plugin, this::damageAll, 40L, 40L);
     }
 
     /**

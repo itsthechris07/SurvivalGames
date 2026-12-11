@@ -4,6 +4,7 @@ import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.arena.GameWorld;
 import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.game.GameType;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import net.kyori.adventure.text.Component;
@@ -138,7 +139,7 @@ public final class Playback {
 
     void add(Player player) {
         if (!viewers.contains(player)) viewers.add(player);
-        player.teleport(getStart());
+        Tasks.teleport(player, getStart());
     }
 
     void remove(Player player) {
@@ -472,7 +473,7 @@ public final class Playback {
     void stopFollowing(Player viewer) {
         if (following.remove(viewer.getUniqueId()) == null) return;
         // not while the game mode of the event changes
-        Bukkit.getScheduler().runTask(SurvivalGames.getInstance(), () -> {
+        Tasks.run(SurvivalGames.getInstance(), viewer, () -> {
             if (viewer.isOnline() && viewers.contains(viewer) && !following.containsKey(viewer.getUniqueId())) {
                 ReplayControls.fly(viewer, this);
             }

@@ -2,6 +2,7 @@ package com.christian34.survivalgames.integrations;
 
 import com.christian34.survivalgames.Debug;
 import com.christian34.survivalgames.SurvivalGames;
+import com.christian34.survivalgames.lib.Tasks;
 import me.neznamy.tab.api.TabAPI;
 import me.neznamy.tab.api.TabPlayer;
 import me.neznamy.tab.api.event.player.PlayerLoadEvent;
@@ -52,7 +53,7 @@ class TabHook implements TabSupport {
         // TAB loads players a moment after they joined (or after /tab reload): the game takes over again
         TabAPI.getInstance().getEventBus().register(PlayerLoadEvent.class, event -> {
             UUID uuid = event.getPlayer().getUniqueId();
-            if (players.containsKey(uuid)) Bukkit.getScheduler().runTask(plugin, () -> apply(uuid, null));
+            if (players.containsKey(uuid)) Tasks.run(plugin, () -> apply(uuid, null));
         });
     }
 

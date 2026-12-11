@@ -8,6 +8,7 @@ import com.christian34.survivalgames.files.FileManager;
 import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.game.VaroGame;
 import com.christian34.survivalgames.game.GameType;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import net.kyori.adventure.text.Component;
@@ -377,7 +378,7 @@ public class CommandArena {
             send(player, LangText.NOT_IN_EDIT_WORLD, arena.getName());
             return;
         }
-        player.teleport(arena.getSpawns(world).get(number - 1));
+        Tasks.teleport(player, arena.getSpawns(world).get(number - 1));
     }
 
     @Command(ONE_ARENA + " spawn clear")

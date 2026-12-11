@@ -6,6 +6,7 @@ import com.christian34.survivalgames.SurvivalGames;
 import com.christian34.survivalgames.arena.Arena;
 import com.christian34.survivalgames.files.FileManager;
 import com.christian34.survivalgames.game.SignManager;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.network.ServerStatus;
@@ -101,7 +102,7 @@ public class NpcSupport {
                 if (arena != null) plugin.getSignManager().ensureGame(arena);
             }
         }
-        Bukkit.getScheduler().runTaskTimer(plugin, this::updateStatus, 20L, 20L);
+        Tasks.timer(plugin, this::updateStatus, 20L, 20L);
     }
 
     private void register(String name, String prefix, Listener listener, NpcStatusDisplay display) {

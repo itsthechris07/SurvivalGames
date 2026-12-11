@@ -11,6 +11,7 @@ import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.game.GameState;
 import com.christian34.survivalgames.game.GameType;
 import com.christian34.survivalgames.game.VaroGame;
+import com.christian34.survivalgames.lib.Tasks;
 import com.christian34.survivalgames.lib.lang.I;
 import com.christian34.survivalgames.lib.lang.LangText;
 import com.christian34.survivalgames.user.GamePlayer;
@@ -41,7 +42,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
@@ -106,7 +106,7 @@ public final class Replays implements Listener {
      * one file at a time (a recording is written while its list entry is read)
      */
     private final Object fileLock = new Object();
-    private final BukkitTask task;
+    private final Tasks.Task task;
     /**
      * reads and writes the files
      */
@@ -129,8 +129,8 @@ public final class Replays implements Listener {
 
     public Replays(SurvivalGames plugin) {
         this.plugin = plugin;
-        this.task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
-        this.executor = work -> Bukkit.getScheduler().runTaskAsynchronously(plugin, work);
+        this.task = Tasks.timer(plugin, this::tick, 1L, 1L);
+        this.executor = work -> Tasks.async(plugin, work);
     }
 
     /**
@@ -359,7 +359,7 @@ public final class Replays implements Listener {
             infos.remove(file.getName());
             if (then == null || !plugin.isEnabled()) return;
             try {
-                Bukkit.getScheduler().runTask(plugin, then);
+                Tasks.run(plugin, then);
             } catch (RuntimeException ex) {
                 // disabled in the meantime
             }
@@ -636,7 +636,7 @@ public final class Replays implements Listener {
 
     private void run(Runnable task) {
         try {
-            if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin, task);
+            if (plugin.isEnabled()) Tasks.run(plugin, task);
         } catch (RuntimeException ex) {
             // disabled in the meantime
         }
@@ -756,7 +756,7 @@ public final class Replays implements Listener {
         plugin.getEssentials().leaveGame(player);
         if (player.getWorld().equals(playback.getWorld())) {
             // no saved location (e.g. a crash) - out of the world of the replay
-            player.teleport(Bukkit.getWorlds().getFirst().getSpawnLocation());
+            Tasks.teleport(player, Bukkit.getWorlds().getFirst().getSpawnLocation());
         }
         if (playback.getViewers().isEmpty()) close(playback);
         return true;
@@ -770,7 +770,7 @@ public final class Replays implements Listener {
         playback.close();
         // somebody who was teleported there
         for (Player player : playback.getWorld().getPlayers()) {
-            player.teleport(Bukkit.getWorlds().getFirst().getSpawnLocation());
+            Tasks.teleport(player, Bukkit.getWorlds().getFirst().getSpawnLocation());
         }
         if (!playback.getGameWorld().unload()) {
             Debug.warn("The world of the replay " + playback.getId() + " stays loaded");
