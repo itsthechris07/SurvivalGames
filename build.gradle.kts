@@ -78,7 +78,7 @@ dependencies {
     // tests run the plugin against a mocked Paper server; newer Paper builds than this one can have registries
     // MockBukkit doesn't know yet ("Null JSON element while retrieving ...", e.g. 26.3 build 273)
     testImplementation("io.papermc.paper:paper-api:26.3.build.244-stable")
-    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v26.3:4.130.1")
+    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v26.3:4.134.0")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.jetbrains:annotations:26.1.0")
