@@ -810,7 +810,7 @@ public final class Replays implements Listener {
     /**
      * the viewer sneaks to leave the body he watched from (not: the body is gone)
      */
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onStopSpectating(PlayerStopSpectatingEntityEvent e) {
         Playback playback = getPlayback(e.getPlayer());
         if (playback != null && e.getSpectatorTarget().isValid()) playback.stopFollowing(e.getPlayer());

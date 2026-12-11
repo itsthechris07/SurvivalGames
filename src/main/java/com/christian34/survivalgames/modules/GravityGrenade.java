@@ -73,7 +73,7 @@ public class GravityGrenade extends GameModule implements Listener {
                 I.itemLines(LangText.ITEM_GRAVITY_GRENADE_LORE), Items.GRENADE);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onHit(ProjectileHitEvent e) {
         if (!(e.getEntity() instanceof Snowball snowball) || !Items.is(snowball.getItem(), Items.GRENADE)) return;
         Game game = plugin.getGameManager().getGame(snowball.getWorld());

@@ -6,6 +6,7 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
@@ -109,7 +110,7 @@ public final class FileJobs {
      */
     public static void awaitAll(long millis) {
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis);
-        for (CompletableFuture<Void> last : LAST.values().toArray(CompletableFuture[]::new)) {
+        for (CompletableFuture<Void> last : List.copyOf(LAST.values())) {
             try {
                 last.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
             } catch (ExecutionException | CancellationException ignored) {
