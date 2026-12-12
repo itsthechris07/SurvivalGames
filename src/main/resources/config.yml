@@ -89,6 +89,11 @@ chat:
   # plugin formats the chat, team and spectator chat stay)
   format: true
 
+# commands of other plugins that don't work in a game and while watching a replay: they would bring items into the game
+# or take the loot out of it (vaults, backpacks, shops, auctions, kits) - every alias of a command is blocked too, admins
+# (sg.admin) can use them anyway; [ ]: nothing is blocked
+blocked-commands: [ enderchest, ec, playervaults, pv, vault, backpack, backpacks, bp, sell, sellall, sellgui, shop, buy, ah, auctionhouse, auction, trade, kit, kits ]
+
 # the settings of the game types - arenas override min-players, max-players, team-size and world-border.size
 # (/sg arena <arena> players|teamsize|border)
 survival-games:

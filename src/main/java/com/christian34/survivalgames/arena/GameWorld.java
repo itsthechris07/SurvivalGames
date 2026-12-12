@@ -30,7 +30,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>
  * Since 26.1 Paper stores every world as a dimension of the main world ({@code world/dimensions/minecraft/<key>}),
  * a folder next to the main world is ignored (without level.dat) or moved there once (with level.dat). So the map
- * is copied directly into the dimension folder and loaded by its key.
+ * is copied directly into the dimension folder and loaded by its key. 1.21.11 stores every world in a folder of its own
+ * next to the main world, with its uuid in uid.dat.
  * <p>
  * Temporary worlds (a round of Survival Games, the copy an admin edits) start with {@link #TEMP_PREFIX} and are
  * deleted when they are closed and on the next start after a crash. The world of a Varo is kept
@@ -46,7 +47,7 @@ public class GameWorld {
     public static final String KEPT_PREFIX = "sgvaro_";
     /**
      * files and folders of a (pre 26.1) world save that don't belong into a dimension folder (the files of a running
-     * world are skipped by {@link FileManager#copyFolder} anyway)
+     * world are skipped too, see {@link FileManager#isSkipped})
      */
     private static final Set<String> SKIPPED_FILES = Set.of("level.dat", "level.dat_old", "DIM-1", "DIM1", "dimensions", "playerdata", "players", "advancements", "stats", "datapacks",
             MapTrimmer.MARKER);
@@ -89,7 +90,7 @@ public class GameWorld {
     }
 
     /**
-     * the folder the worlds of the server are stored in (world/dimensions/minecraft)
+     * the folder the worlds of the server are stored in (world/dimensions/minecraft, on 1.21.11 the one of the server)
      */
     public static File getDimensionsFolder() {
         if (dimensionsFolder != null) return dimensionsFolder;
@@ -97,12 +98,26 @@ public class GameWorld {
     }
 
     /**
-     * the folder of a loaded world: dimensions/namespace/key (like {@link World#getWorldFolder()}, which MockBukkit
-     * lacks)
+     * the folder with the data of a loaded world: dimensions/namespace/key - on 1.21.11 the folder of the world, the
+     * nether and the end are in DIM-1 and DIM1 there
      */
     public static File getFolder(World world) {
-        NamespacedKey key = world.getKey();
-        return new File(getDimensionsFolder().getParentFile(), key.getNamespace() + "/" + key.getKey());
+        if (dimensionsFolder != null) {
+            NamespacedKey key = world.getKey();
+            return new File(dimensionsFolder.getParentFile(), key.getNamespace() + "/" + key.getKey());
+        }
+        return getDataFolder(world.getWorldFolder(), world.getEnvironment());
+    }
+
+    static File getDataFolder(File worldFolder, World.Environment environment) {
+        String dimension = switch (environment) {
+            case NETHER -> "DIM-1";
+            case THE_END -> "DIM1";
+            default -> null;
+        };
+        if (dimension == null) return worldFolder;
+        File folder = new File(worldFolder, dimension);
+        return folder.isDirectory() ? folder : worldFolder;
     }
 
     /**
@@ -366,7 +381,8 @@ public class GameWorld {
         File[] files = from.listFiles();
         if (files == null) return false;
         for (File file : files) {
-            if (SKIPPED_FILES.contains(file.getName())) continue;
+            // uid.dat: 1.21.11 refuses to load a second world with the same uuid, e.g. the lobby world of another game
+            if (SKIPPED_FILES.contains(file.getName()) || FileManager.isSkipped(file.getName())) continue;
             if (!FileManager.copyFolder(file, new File(to, file.getName()))) return false;
         }
         // holds the uuid of the world (like uid.dat before 26.1): Paper refuses to load a world with the uuid of an

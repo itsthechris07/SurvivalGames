@@ -83,6 +83,8 @@ public class UserStorage {
     public void cleanPlayer() {
         PlayerInventory inv = this.player.getInventory();
         inv.clear();
+        // the real items in it are saved too - they must not be used in a game (and be given back afterwards)
+        this.player.getEnderChest().clear();
 
         this.player.setAllowFlight(false);
         this.player.setFlying(false);

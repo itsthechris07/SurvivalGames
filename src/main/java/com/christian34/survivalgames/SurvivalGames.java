@@ -25,6 +25,7 @@ import com.christian34.survivalgames.integrations.TabSupport;
 import com.christian34.survivalgames.lib.Menu;
 import com.christian34.survivalgames.lib.Sidebar;
 import com.christian34.survivalgames.lib.lang.I;
+import com.christian34.survivalgames.listeners.CommandListener;
 import com.christian34.survivalgames.listeners.PlayerListener;
 import com.christian34.survivalgames.listeners.ProtectionListener;
 import com.christian34.survivalgames.listeners.TeleportListener;
@@ -217,6 +218,7 @@ public class SurvivalGames extends JavaPlugin {
             Debug.warn("Couldn't register the commands of SurvivalGames: " + ex);
         }
         register(new PlayerListener(this), new ProtectionListener(this), new TeleportListener(this),
+                new CommandListener(this),
                 new Menu.ChestListener(), buildMode, backpack, new ChestLock(this), gravityGrenade, new ToxicRain(this),
                 new ForceField(this), stats, inventoryView, leaderboards, new Restrictions(this), offlineNpc, replays, replays.getRecordingListener(),
                 uhcListener, cosmetics);

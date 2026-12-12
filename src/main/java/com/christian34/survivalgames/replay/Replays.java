@@ -606,7 +606,7 @@ public final class Replays implements Listener {
         File file = getFile(info.id());
         File backup = info.type() != GameType.VARO || info.day() == null ? null
                 : new File(FileManager.getPluginFolder(), "backups/" + info.arena() + "/" + info.day() + ".zip");
-        boolean fromBackup = backup != null && backup.isFile();
+        boolean fromBackup = backup != null && Backups.hasWorld(backup);
         File map = info.map() == null ? null : new File(FileManager.getMapsFolder(), info.map());
         if (!fromBackup && map != null && !map.isDirectory()) {
             fail(key, "the map '" + info.map() + "' doesn't exist anymore", null);
@@ -648,7 +648,8 @@ public final class Replays implements Listener {
      */
     static void unzipWorld(File backup, File folder) throws IOException {
         Backups.unzip(backup, folder, null,
-                name -> !name.startsWith("entities/") && !name.equals("data/paper/metadata.dat"));
+                name -> !name.startsWith("entities/") && !name.equals("data/paper/metadata.dat")
+                        && !FileManager.isSkipped(name));
     }
 
     private void fail(String key, String reason, @Nullable Throwable exception) {

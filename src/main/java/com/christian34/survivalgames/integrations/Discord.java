@@ -194,11 +194,18 @@ public class Discord {
      * on the thread of the webhook: waits once if Discord asks for it (too many messages)
      */
     private void send(String url, String json) {
+        HttpRequest request;
         try {
-            if (client == null) this.client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
-            HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(TIMEOUT)
+            request = HttpRequest.newBuilder(URI.create(url)).timeout(TIMEOUT)
                     .header("Content-Type", "application/json").header("User-Agent", "SurvivalGames")
                     .POST(HttpRequest.BodyPublishers.ofString(json)).build();
+        } catch (IllegalArgumentException ex) {
+            // its message contains the URL: whoever knows it can post to the channel
+            warn("discord.webhook-url isn't a valid URL");
+            return;
+        }
+        try {
+            if (client == null) this.client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
             for (int attempt = 0; attempt < 2; attempt++) {
                 HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
                 if (response.statusCode() == 429 && attempt == 0) {

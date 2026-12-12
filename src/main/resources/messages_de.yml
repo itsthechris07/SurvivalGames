@@ -46,6 +46,7 @@ game_left: '<yellow>{0} <gray>hat das Spiel verlassen. <dark_gray>(<white>{1}<gr
 game_left_self: '<gray>Du hast das Spiel in {0} <gray>verlassen.'
 not_in_game: '<red>Du bist in keinem Spiel. Tritt einem bei: <yellow><run:"/sg join">/sg join</run>'
 not_playing: '<red>Du spielst in diesem Spiel nicht mit.'
+blocked_command: '<red>Du kannst <yellow>{0} <red>im Spiel nicht verwenden.'
 spectating: '<gray>Du schaust dem Spiel zu. Einem Spieler zuschauen: <yellow><run:"/sg spectate">/sg spectate</run><gray>, verlassen: <yellow><run:"/sg leave">/sg leave</run>'
 leave_in_combat: '<red>Ein Gegner ist in der Nähe - du kannst jetzt nicht gehen!'
 play_again: '<gray>Nochmal spielen: <green><run:"/sg join {0}">[Nächster Runde beitreten]</run>'

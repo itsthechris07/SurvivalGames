@@ -114,6 +114,10 @@ public class Duels {
                 player.sendMessage(I.prefixed(GameType.DUELS, LangText.KIT_NOT_FOUND, kitName));
                 return;
             }
+            if (!found.mayUse(player)) {
+                player.sendMessage(I.prefixed(GameType.DUELS, LangText.KIT_NO_PERMISSION, found.name()));
+                return;
+            }
             kit = found.name();
         }
         long seconds = Math.max(10, plugin.getFileManager().getConfigFile().getInt("duels.invite-seconds"));

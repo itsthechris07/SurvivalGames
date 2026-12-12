@@ -5,6 +5,7 @@ import com.christian34.survivalgames.files.FileJobs;
 import com.christian34.survivalgames.files.FileManager;
 import com.christian34.survivalgames.game.Game;
 import com.christian34.survivalgames.game.GameType;
+import org.bukkit.World;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,6 +16,7 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -363,6 +365,34 @@ class MapsTest extends PluginTestBase {
         } finally {
             thread.shutdownNow();
         }
+    }
+
+    /**
+     * 1.21.11 refuses to load a second world with the same uid.dat: the lobby world of two games, two rounds on a map
+     */
+    @Test
+    void theUuidOfAMapIsNotCopied() throws IOException {
+        createMap("town");
+        File map = new File(FileManager.getMapsFolder(), "town");
+        Files.writeString(new File(map, "uid.dat").toPath(), "uuid");
+        Files.writeString(new File(map, "session.lock").toPath(), "lock");
+        GameWorld copy = new GameWorld(map, null, "uuid_test", false);
+        copy.prepare().join();
+        assertTrue(new File(copy.getWorldFolder(), "region.txt").isFile());
+        assertFalse(new File(copy.getWorldFolder(), "uid.dat").exists());
+        assertFalse(new File(copy.getWorldFolder(), "session.lock").exists());
+    }
+
+    /**
+     * 1.21.11 keeps the nether and the end in a folder inside of their world
+     */
+    @Test
+    void theDataOfTheNetherAndTheEndIsFound() {
+        File nether = new File(temp, "world_nether");
+        assertEquals(nether, GameWorld.getDataFolder(nether, World.Environment.NETHER), "since 26.1");
+        assertTrue(new File(nether, "DIM-1").mkdirs());
+        assertEquals(new File(nether, "DIM-1"), GameWorld.getDataFolder(nether, World.Environment.NETHER));
+        assertEquals(nether, GameWorld.getDataFolder(nether, World.Environment.NORMAL));
     }
 
 }

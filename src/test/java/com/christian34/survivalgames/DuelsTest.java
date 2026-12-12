@@ -132,4 +132,21 @@ class DuelsTest extends PluginTestBase {
         assertContains(messages(steve), "There is no kit called nothing.");
     }
 
+    @Test
+    void aChallengeNeedsThePermissionOfTheKit() {
+        PlayerMock admin = addAdmin("Admin");
+        admin.getInventory().addItem(new ItemStack(Material.DIAMOND_SWORD));
+        execute(admin, "sg kit create vip --permission");
+        assertNotNull(plugin.getKits().get("vip"));
+        messages(steve);
+        messages(alex);
+        execute(steve, "sg duel Alex vip");
+        assertContains(messages(steve), "You aren't allowed to use the kit vip.");
+        assertNotContains(messages(alex), "challenges you");
+
+        steve.addAttachment(plugin, "sg.kit.vip", true);
+        execute(steve, "sg duel Alex vip");
+        assertContains(messages(alex), "challenges you");
+    }
+
 }

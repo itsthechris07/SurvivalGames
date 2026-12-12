@@ -35,6 +35,7 @@ files automatically; your values and comments stay.
 | `network.mode` | `standalone` | `standalone`, `game` or `lobby` (see [Network](network.md)) |
 | `chat.separate-games` | `true` | players only see the chat of their own game |
 | `chat.format` | `true` | the chat in a game shows the team (false: a chat plugin like EasyPrefix formats it) |
+| `blocked-commands` | `[ enderchest, pv, sell, ah, ... ]` | commands of other plugins that don't work in a game and while watching a replay, because they move items or money (with all their aliases; not for admins) |
 | `<type>.prefix` | `""` | the [prefix](customization.md) of the messages of a game type (empty: `prefix`) |
 | `survival-games.min-players` | `2` | players needed for the lobby countdown |
 | `survival-games.grace-period` | `60` | seconds without PvP after the start |

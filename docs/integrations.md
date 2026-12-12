@@ -90,6 +90,14 @@ sidebar of the game. Everything of TAB comes back when they leave the game.
 - `/god`, `/fly` and `/vanish` don't work while playing.
 - Teleports of Essentials (`/back`, `/tpa`, `/home`, ...) don't lead into the worlds of games.
 
+## Commands of other plugins
+
+Players in a game (also spectators and viewers of a replay) can't use the commands in `blocked-commands` of
+`config.yml`: ender chests, vaults, backpacks, shops, auctions, trades and kits. All aliases of a command are blocked
+too. Add the commands of your plugins that move items or money; admins (`sg.admin`) can always use them.
+
+The ender chest of a player is empty in a game, the real one comes back afterwards.
+
 ## Vanish plugins
 
 Vanished players (SuperVanish, PremiumVanish, EssentialsX, CMI, ...) aren't put into games automatically (game

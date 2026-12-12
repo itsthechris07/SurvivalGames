@@ -122,6 +122,7 @@ public enum LangText {
     BET_PLACED("bet_placed"),
     BET_REFUNDED("bet_refunded"),
     BET_WON("bet_won"),
+    BLOCKED_COMMAND("blocked_command"),
     BORDER_REMOVED("border_removed"),
     BORDER_SET("border_set"),
     BORDER_SHRINK_WARNING("border_shrink_warning"),

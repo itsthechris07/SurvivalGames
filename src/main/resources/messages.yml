@@ -46,6 +46,7 @@ game_left: '<yellow>{0} <gray>has left the game. <dark_gray>(<white>{1}<gray>/<w
 game_left_self: '<gray>You have left the game in {0}<gray>.'
 not_in_game: '<red>You are not in a game. Join one: <yellow><run:"/sg join">/sg join</run>'
 not_playing: '<red>You are not playing in this game.'
+blocked_command: '<red>You can''t use <yellow>{0} <red>in a game.'
 spectating: '<gray>You are watching the game. Watch a player: <yellow><run:"/sg spectate">/sg spectate</run><gray>, leave: <yellow><run:"/sg leave">/sg leave</run>'
 leave_in_combat: '<red>An enemy is nearby - you can''t leave now!'
 play_again: '<gray>Play again: <green><run:"/sg join {0}">[Join the next round]</run>'

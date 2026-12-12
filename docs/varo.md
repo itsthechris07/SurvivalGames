@@ -106,7 +106,10 @@ leaves the game for a moment, the world and the saved game are replaced by those
 may play join again. Everything that happened since the backup is lost; bounties stay as they are, their money
 has been taken already.
 
-By hand (server stopped): replace the world folder of the game (`sgvaro_<arena>` in the dimensions of the main world)
+On Paper 1.21.11 the backups of version 1.5.1 and older don't contain the world. They can't be restored, the game stays
+as it is: make a new one with `/sg game <arena> backup` after the update.
+
+By hand (server stopped): replace the world folder of the game (`sgvaro_<arena>` in the dimensions of the main world, on 1.21.11 next to the main world)
 with the folder `world` of the zip file and `games/<arena>.yml` with its `game.yml`.
 
 ## Extras

@@ -101,6 +101,13 @@ public class FileManager {
     }
 
     /**
+     * @return true if the file belongs to the running world and must not be copied with it
+     */
+    public static boolean isSkipped(String fileName) {
+        return SKIPPED_FILES.contains(fileName);
+    }
+
+    /**
      * copies a folder (a world without the files that belong to the running world)
      */
     public static boolean copyFolder(File source, File destination) {
@@ -110,7 +117,7 @@ public class FileManager {
                 String[] files = source.list();
                 if (files == null) return false;
                 for (String file : files) {
-                    if (SKIPPED_FILES.contains(file)) continue;
+                    if (isSkipped(file)) continue;
                     if (!copyFolder(new File(source, file), new File(destination, file))) return false;
                 }
             } else {

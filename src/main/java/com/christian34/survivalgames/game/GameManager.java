@@ -340,6 +340,8 @@ public class GameManager {
      * @throws IOException the backup couldn't be unpacked (the arena has no game then - restore another backup)
      */
     public VaroGame restoreVaro(Arena arena, File backup) throws IOException {
+        // the game goes on and nothing is deleted for a backup that can't bring the world back
+        if (!Backups.hasWorld(backup)) throw new IOException("The backup doesn't contain the world: " + backup);
         Game game = getGame(arena);
         List<GamePlayer> members = game == null ? List.of() : game.getMembers();
         // their money has been taken or paid back since the backup

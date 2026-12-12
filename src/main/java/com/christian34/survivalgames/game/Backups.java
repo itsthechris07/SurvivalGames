@@ -36,14 +36,14 @@ public final class Backups {
      * @param game  the saved game (games/&lt;arena&gt;.yml)
      */
     static void zip(File world, File game, File target) throws IOException {
+        // a backup without the world would replace it with a new one when it is restored
+        if (!world.isDirectory()) throw new IOException("The folder of the world doesn't exist: " + world);
         File temp = new File(target.getParentFile(), target.getName() + ".tmp");
         try (OutputStream out = Files.newOutputStream(temp.toPath()); ZipOutputStream zip = new ZipOutputStream(out)) {
             Path root = world.toPath();
-            List<Path> files = List.of();
-            if (world.isDirectory()) {
-                try (Stream<Path> walk = Files.walk(root)) {
-                    files = walk.filter(Files::isRegularFile).toList();
-                }
+            List<Path> files;
+            try (Stream<Path> walk = Files.walk(root)) {
+                files = walk.filter(Files::isRegularFile).toList();
             }
             for (Path file : files) {
                 // locked by the server while the world is loaded
@@ -59,6 +59,18 @@ public final class Backups {
         zip.putNextEntry(new ZipEntry(name));
         Files.copy(file, zip);
         zip.closeEntry();
+    }
+
+    /**
+     * @return true if the backup contains the world (on 1.21.11 it was missing up to version 1.5.1)
+     */
+    public static boolean hasWorld(File backup) {
+        if (!backup.isFile()) return false;
+        try (ZipFile zip = new ZipFile(backup)) {
+            return zip.stream().anyMatch(entry -> !entry.isDirectory() && entry.getName().startsWith(WORLD_ENTRIES));
+        } catch (IOException ex) {
+            return false;
+        }
     }
 
     /**

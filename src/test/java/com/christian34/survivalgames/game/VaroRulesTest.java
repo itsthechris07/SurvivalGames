@@ -520,4 +520,30 @@ class VaroRulesTest extends PluginTestBase {
         assertSame(game, plugin.getUser(steve).getGame(), "no escape from a fight");
     }
 
+    @Test
+    void aBackupNeedsTheWorld(@org.junit.jupiter.api.io.TempDir File temp) throws IOException {
+        File saved = new File(temp, "varo1.yml");
+        Files.writeString(saved.toPath(), "state: RUNNING");
+        File target = new File(temp, "backup.zip");
+        assertThrows(IOException.class, () -> Backups.zip(new File(temp, "missing"), saved, target));
+        assertFalse(target.exists());
+        assertFalse(Backups.hasWorld(target));
+    }
+
+    @Test
+    void aBackupWithoutTheWorldIsNotRestored(@org.junit.jupiter.api.io.TempDir File temp) throws IOException {
+        startGame();
+        File worldFolder = game.getGameWorld().getWorldFolder();
+        Files.createDirectories(worldFolder.toPath());
+        File backup = new File(temp, "empty.zip");
+        try (var zip = new java.util.zip.ZipOutputStream(Files.newOutputStream(backup.toPath()))) {
+            zip.putNextEntry(new ZipEntry("game.yml"));
+            zip.write("state: RUNNING".getBytes());
+            zip.closeEntry();
+        }
+        assertThrows(IOException.class, () -> plugin.getGameManager().restoreVaro(game.getArena(), backup));
+        assertSame(game, plugin.getGameManager().getGame(game.getArena()), "the game goes on");
+        assertTrue(worldFolder.isDirectory());
+    }
+
 }

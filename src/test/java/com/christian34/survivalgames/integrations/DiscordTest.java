@@ -92,4 +92,39 @@ class DiscordTest extends PluginTestBase {
                 + "\"description\":\"line 1\\nline 2\\t\\u0001\",\"color\":16711680}]}", json);
     }
 
+    /**
+     * whoever knows the URL can post to the channel
+     */
+    @Test
+    void anInvalidWebhookIsNotLogged() {
+        List<String> logged = new java.util.concurrent.CopyOnWriteArrayList<>();
+        java.util.logging.Handler handler = new java.util.logging.Handler() {
+            @Override
+            public void publish(java.util.logging.LogRecord record) {
+                logged.add(record.getMessage());
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        plugin.getDiscord().setSender(null);
+        config().set("discord.webhook-url", "https://discord.invalid/api/webhooks/1/secret token");
+        java.util.logging.Logger logger = plugin.getLogger();
+        logger.addHandler(handler);
+        try {
+            plugin.getDiscord().post(Discord.Event.WIN, null, "test");
+            // waits for the thread of the webhook
+            plugin.getDiscord().close();
+        } finally {
+            logger.removeHandler(handler);
+        }
+        assertTrue(logged.stream().anyMatch(line -> line.contains("isn't a valid URL")), logged.toString());
+        assertTrue(logged.stream().noneMatch(line -> line.contains("secret")), logged.toString());
+    }
+
 }
