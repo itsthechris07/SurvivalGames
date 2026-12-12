@@ -128,7 +128,7 @@ The table is created automatically. Paper ships the MySQL driver, nothing else h
 ### Secrets in environment variables
 
 Every text in `config.yml` can refer to an environment variable: `${NAME}` is replaced with the value of the variable
-`NAME` when the file is loaded. That keeps the password of the database (and the [Discord webhook](integrations.md#discord))
+`NAME` when the file is loaded. Numbers work the same way in quotes, e.g. `port: "${SG_PORT}"`. That keeps the password of the database (and the [Discord webhook](integrations.md#discord))
 out of the file, so you can share `config.yml` (in a support chat, with an AI assistant, in a git repository)
 without giving it away. A password written directly into the file works as well.
 

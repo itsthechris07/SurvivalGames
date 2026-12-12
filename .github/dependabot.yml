@@ -16,3 +16,7 @@ updates:
       - dependency-name: "de.oliver:FancyNpcs"
       - dependency-name: "de.simonsator:spigot-party-api-for-party-and-friends"
       - dependency-name: "de.simonsator:Party-and-Friends-MySQL-Edition-Spigot-API"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

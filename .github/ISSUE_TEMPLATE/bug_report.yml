@@ -1,0 +1,47 @@
+name: Bug report
+description: Something does not work as expected
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please check the [FAQ](https://itsthechris07.github.io/SurvivalGames/faq/) first.
+  - type: input
+    id: version
+    attributes:
+      label: SurvivalGames version
+      description: `/sg debug` shows it.
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server software and version
+      description: The output of `/version`, e.g. Paper 26.3 build 12.
+    validations:
+      required: true
+  - type: textarea
+    id: bug
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Debug output and errors
+      description: Paste the output of `/sg debug` and the error from the console.
+      render: text
+  - type: textarea
+    id: plugins
+    attributes:
+      label: Other plugins
+      description: The output of `/plugins`, if another plugin might be involved.

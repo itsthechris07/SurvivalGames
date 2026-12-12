@@ -1,6 +1,7 @@
 name: SurvivalGames
 version: ${version}
 author: Christian34
+website: https://itsthechris07.github.io/SurvivalGames/
 description: Survival Games, Varo, UHC and Duels - several games per server or one game per server in a network
 main: com.christian34.survivalgames.SurvivalGames
 # the oldest supported version (build.gradle.kts: paperApi)

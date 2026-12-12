@@ -90,6 +90,24 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// the same tests once more on the oldest supported version (Paper api 1.21.11 + MockBukkit v1.21), like WoodCutter
+// and EasyPrefix; part of check (and so of build)
+val test121: SourceSet = sourceSets.create("test121") {
+    java.setSrcDirs(sourceSets.test.get().java.srcDirs)
+    resources.setSrcDirs(sourceSets.test.get().resources.srcDirs)
+    compileClasspath = sourceSets.main.get().output + compileClasspath
+    runtimeClasspath = sourceSets.main.get().output + runtimeClasspath
+}
+configurations.named(test121.implementationConfigurationName) { extendsFrom(configurations.testImplementation.get()) }
+configurations.named(test121.runtimeOnlyConfigurationName) { extendsFrom(configurations.testRuntimeOnly.get()) }
+configurations.matching { it.name.startsWith(test121.name) }.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("io.papermc.paper:paper-api")).using(module("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT"))
+        substitute(module("org.mockbukkit.mockbukkit:mockbukkit-v26.3"))
+            .using(module("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.116.3"))
+    }
+}
+
 tasks {
     processResources {
         // read at configuration time (Task.project at execution time is deprecated)
@@ -104,9 +122,11 @@ tasks {
         options.release = 25
         options.compilerArgs.addAll(listOf("-Xlint:deprecation", "-Xlint:removal", "-Xlint:unchecked"))
     }
-    compileTestJava {
-        options.encoding = Charsets.UTF_8.name()
-        options.compilerArgs.addAll(listOf("-Xlint:deprecation", "-Xlint:removal", "-Xlint:unchecked"))
+    listOf(compileTestJava, named<JavaCompile>("compileTest121Java")).forEach { compile ->
+        compile {
+            options.encoding = Charsets.UTF_8.name()
+            options.compilerArgs.addAll(listOf("-Xlint:deprecation", "-Xlint:removal", "-Xlint:unchecked"))
+        }
     }
 
     build {
@@ -118,7 +138,17 @@ tasks {
         archiveClassifier = "plain"
     }
 
-    test {
+    val test121Task = register<Test>("test121") {
+        description = "Runs the tests with Paper 1.21.11."
+        group = "verification"
+        testClassesDirs = test121.output.classesDirs
+        classpath = test121.runtimeClasspath
+    }
+    check {
+        dependsOn(test121Task)
+    }
+
+    withType<Test>().configureEach {
         useJUnitPlatform()
         // the update checker doesn't ask GitHub and bStats gets nothing in tests
         systemProperty("sg.offline", "true")

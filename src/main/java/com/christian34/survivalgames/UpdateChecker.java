@@ -53,7 +53,6 @@ public class UpdateChecker implements Listener {
     private final SurvivalGames plugin;
     private final URI releasesUri;
     private final String currentVersion;
-    private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     @Nullable
     private volatile Update update;
 
@@ -92,7 +91,7 @@ public class UpdateChecker implements Listener {
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "SurvivalGames/" + currentVersion)
                 .GET().build();
-        return client.sendAsync(request, HttpResponse.BodyHandlers.ofString()).handle((response, error) -> {
+        return Http.CLIENT.sendAsync(request, HttpResponse.BodyHandlers.ofString()).handle((response, error) -> {
             if (error != null || response.statusCode() != 200) {
                 Debug.warn("Couldn't check for updates of SurvivalGames: "
                         + (error != null ? error.getMessage() : "HTTP " + response.statusCode()));
@@ -254,6 +253,14 @@ public class UpdateChecker implements Listener {
             return text + "). Download: " + url;
         }
 
+    }
+
+    /**
+     * one client for all checks, created on the first request (tests and offline servers never create one): every
+     * client keeps a selector thread, one per plugin start piled up in the tests until Windows hung
+     */
+    private static final class Http {
+        static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     }
 
 }

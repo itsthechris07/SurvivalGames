@@ -40,6 +40,42 @@ public class ConfigFile extends ResourceFile {
     }
 
     /**
+     * a number or {@code "${NAME}"} (an environment variable holding the number, e.g. a port), like in CatchTheBeacon
+     * and EasyPrefix
+     */
+    @Override
+    public int getInt(@NotNull String key) {
+        if (!(getData().get(key) instanceof String)) return super.getInt(key);
+        String value = number(key);
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException ex) {
+            if (!value.isEmpty()) Debug.warn(key + " in config.yml isn't a whole number");
+            return 0;
+        }
+    }
+
+    /**
+     * a number or {@code "${NAME}"} (an environment variable holding the number)
+     */
+    @Override
+    public double getDouble(@NotNull String key) {
+        if (!(getData().get(key) instanceof String)) return super.getDouble(key);
+        String value = number(key);
+        try {
+            return Double.parseDouble(value);
+        } catch (NumberFormatException ex) {
+            if (!value.isEmpty()) Debug.warn(key + " in config.yml isn't a number");
+            return 0;
+        }
+    }
+
+    private String number(String key) {
+        String value = getString(key);
+        return value == null ? "" : value.trim();
+    }
+
+    /**
      * ${NAME} is replaced with the environment variable NAME (a variable that isn't set: nothing, with a warning that
      * names the variable, never a value)
      */

@@ -69,6 +69,32 @@ class ResourceFilesTest extends PluginTestBase {
     }
 
     @Test
+    void numbersComeFromEnvironmentVariables() {
+        ConfigFile.setEnvironment(name -> switch (name) {
+            case "SG_PORT" -> "3307";
+            case "SG_CHANCE" -> "0.25";
+            default -> null;
+        });
+        try {
+            config().set("test.port", "${SG_PORT}");
+            config().set("test.chance", "${SG_CHANCE}");
+            config().set("test.quoted", "12");
+            config().set("test.plain", 5);
+            config().set("test.missing", "${SG_NOT_SET}");
+            config().set("test.text", "abc");
+
+            assertEquals(3307, config().getInt("test.port"));
+            assertEquals(0.25, config().getDouble("test.chance"));
+            assertEquals(12, config().getInt("test.quoted"), "a quoted number");
+            assertEquals(5, config().getInt("test.plain"), "a number without a variable as before");
+            assertEquals(0, config().getInt("test.missing"), "not set: 0");
+            assertEquals(0, config().getInt("test.text"), "no number: 0");
+        } finally {
+            ConfigFile.setEnvironment(System::getenv);
+        }
+    }
+
+    @Test
     void everyMessageExists() {
         YamlConfiguration messages = bundled("messages.yml");
         List<String> missing = Arrays.stream(LangText.values()).map(LangText::getKey)
