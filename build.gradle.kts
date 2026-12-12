@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.christian34.survivalgames"
-version = "1.5.1"
+version = "1.5.2"
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(25)
