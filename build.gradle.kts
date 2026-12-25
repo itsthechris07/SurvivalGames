@@ -73,7 +73,7 @@ dependencies {
     implementation("org.incendo:cloud-minecraft-extras:2.0.1")
     // anonymous statistics (bstats.org) and error reports (sentry.io), see Telemetry
     implementation("org.bstats:bstats-bukkit:3.2.1")
-    implementation("io.sentry:sentry:8.68.0")
+    implementation("io.sentry:sentry:8.69.1")
 
     // tests run the plugin against a mocked Paper server; newer Paper builds than this one can have registries
     // MockBukkit doesn't know yet ("Null JSON element while retrieving ...") - update both together
